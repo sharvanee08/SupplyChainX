@@ -164,13 +164,13 @@ The project demonstrates database concepts including:
 
 ## Project Status
 
-🚧 **Under Development**
+ **Under Development**
 
 This project is being developed as part of the **DBMS Experiential Learning – Level 3 Project**.
 
 ### Repository Notice
 
-🔒 This is a **private academic project** developed by the project authors.
+ This is a **private academic project** developed by the project authors.
 
 Please do not clone, fork, redistribute, or reuse this project or its contents without explicit permission from the authors.
 
