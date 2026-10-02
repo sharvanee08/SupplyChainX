@@ -168,6 +168,12 @@ The project demonstrates database concepts including:
 
 This project is being developed as part of the **DBMS Experiential Learning – Level 3 Project**.
 
-This repository is a private academic project.
-Please do not clone, fork, redistribute, or reuse this project or its contents without explicit permission from the project authors.
-License
+### Repository Notice
+
+🔒 This is a **private academic project** developed by the project authors.
+
+Please do not clone, fork, redistribute, or reuse this project or its contents without explicit permission from the authors.
+
+### License
+
+This project is intended for **academic and educational purposes only**.
