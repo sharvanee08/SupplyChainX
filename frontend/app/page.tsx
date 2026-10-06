@@ -23,6 +23,15 @@ interface Batch {
   Product_id: number;
 }
 
+interface Port {
+  Port_id: number;
+  Port_code: string;
+  Port_name: string;
+  Location: string;
+  City: string;
+  Country: string;
+}
+
 interface User {
   id: number;
   name: string;
@@ -40,14 +49,17 @@ export default function Home() {
 
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [batches, setBatches] = useState<Batch[]>([]);
+  const [ports, setPorts] = useState<Port[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [shipmentLoading, setShipmentLoading] = useState(false);
   const [batchLoading, setBatchLoading] = useState(false);
+  const [portLoading, setPortLoading] = useState(false);
 
   const [error, setError] = useState("");
   const [shipmentError, setShipmentError] = useState("");
   const [batchError, setBatchError] = useState("");
+  const [portError, setPortError] = useState("");
 
   // =========================================================
   // CHECK FOR EXISTING LOGIN
@@ -199,6 +211,48 @@ export default function Home() {
   }
 
   // =========================================================
+  // LOAD PORTS
+  // =========================================================
+
+  async function loadPorts() {
+    if (!token) {
+      return;
+    }
+
+    setPortLoading(true);
+    setPortError("");
+
+    try {
+      const response = await fetch(
+        "http://localhost:5001/ports",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setPortError(data.error || "Failed to load ports");
+        return;
+      }
+
+      setPorts(data);
+    } catch (error) {
+      console.error("Port error:", error);
+
+      setPortError(
+        "Cannot connect to backend. Make sure the backend server is running."
+      );
+    } finally {
+      setPortLoading(false);
+    }
+  }
+
+  // =========================================================
   // LOGOUT
   // =========================================================
 
@@ -208,8 +262,10 @@ export default function Home() {
 
     setToken(null);
     setUser(null);
+
     setShipments([]);
     setBatches([]);
+    setPorts([]);
   }
 
   // =========================================================
@@ -221,6 +277,7 @@ export default function Home() {
       <main className="min-h-screen bg-slate-100 flex items-center justify-center px-6">
         <div className="w-full max-w-md">
           <div className="bg-white rounded-2xl shadow-xl p-8">
+
             <div className="text-center mb-8">
               <h1 className="text-3xl font-bold text-slate-900">
                 SupplyChainX
@@ -232,6 +289,7 @@ export default function Home() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-5">
+
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Email
@@ -275,6 +333,7 @@ export default function Home() {
               >
                 {loading ? "Logging in..." : "Login"}
               </button>
+
             </form>
 
             <div className="mt-6 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
@@ -285,6 +344,7 @@ export default function Home() {
               <p>Admin: admin@supplychainx.com</p>
               <p>Port Staff: port@supplychainx.com</p>
             </div>
+
           </div>
         </div>
       </main>
@@ -297,9 +357,13 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-slate-100">
+
       {/* HEADER */}
+
       <header className="bg-slate-900 text-white shadow-lg">
+
         <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+
           <div>
             <h1 className="text-2xl font-bold">
               SupplyChainX
@@ -311,6 +375,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
+
             <div className="text-right">
               <p className="font-semibold">
                 {user.name}
@@ -327,15 +392,23 @@ export default function Home() {
             >
               Logout
             </button>
+
           </div>
+
         </div>
+
       </header>
 
       {/* CONTENT */}
+
       <section className="max-w-7xl mx-auto px-6 py-8">
 
-        {/* SHIPMENT TRACKING */}
+        {/* =====================================================
+            SHIPMENT TRACKING
+        ===================================================== */}
+
         <div className="mb-12">
+
           <div className="mb-6">
             <h2 className="text-3xl font-bold text-slate-900">
               Shipment Tracking
@@ -347,7 +420,9 @@ export default function Home() {
           </div>
 
           {/* SHIPMENT SUMMARY */}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
               <p className="text-sm text-slate-500">
                 Total Shipments
@@ -385,6 +460,7 @@ export default function Home() {
                 }
               </p>
             </div>
+
           </div>
 
           <button
@@ -404,7 +480,9 @@ export default function Home() {
           )}
 
           {/* SHIPMENT TABLE */}
+
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
             <div className="px-6 py-5 border-b border-slate-200">
               <h3 className="text-xl font-bold text-slate-900">
                 Shipment Records
@@ -412,14 +490,21 @@ export default function Home() {
             </div>
 
             {shipments.length === 0 ? (
+
               <div className="p-10 text-center text-slate-500">
                 Click "Load Shipments" to retrieve shipment data.
               </div>
+
             ) : (
+
               <div className="overflow-x-auto">
+
                 <table className="w-full text-left">
+
                   <thead className="bg-slate-50">
+
                     <tr>
+
                       <th className="px-6 py-4 text-sm font-semibold text-slate-600">
                         Shipment No.
                       </th>
@@ -443,15 +528,20 @@ export default function Home() {
                       <th className="px-6 py-4 text-sm font-semibold text-slate-600">
                         Route
                       </th>
+
                     </tr>
+
                   </thead>
 
                   <tbody className="divide-y divide-slate-200">
+
                     {shipments.map((shipment) => (
+
                       <tr
                         key={shipment.Shipment_id}
                         className="hover:bg-slate-50"
                       >
+
                         <td className="px-6 py-4 font-semibold text-slate-900">
                           {shipment.Shipment_no}
                         </td>
@@ -471,6 +561,7 @@ export default function Home() {
                         </td>
 
                         <td className="px-6 py-4">
+
                           <span
                             className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                               shipment.Status === "Delivered"
@@ -482,6 +573,7 @@ export default function Home() {
                           >
                             {shipment.Status}
                           </span>
+
                         </td>
 
                         <td className="px-6 py-4 text-sm text-slate-600">
@@ -489,18 +581,31 @@ export default function Home() {
                           {" → "}
                           Port {shipment.Destination_port_id}
                         </td>
+
                       </tr>
+
                     ))}
+
                   </tbody>
+
                 </table>
+
               </div>
+
             )}
+
           </div>
+
         </div>
 
-        {/* BATCH TRACKING */}
-        <div>
+        {/* =====================================================
+            BATCH TRACKING
+        ===================================================== */}
+
+        <div className="mb-12">
+
           <div className="mb-6">
+
             <h2 className="text-3xl font-bold text-slate-900">
               Batch Tracking
             </h2>
@@ -508,11 +613,15 @@ export default function Home() {
             <p className="mt-2 text-slate-500">
               Track product batches and their current status.
             </p>
+
           </div>
 
           {/* BATCH SUMMARY */}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
               <p className="text-sm text-slate-500">
                 Total Batches
               </p>
@@ -520,35 +629,45 @@ export default function Home() {
               <p className="mt-2 text-3xl font-bold text-slate-900">
                 {batches.length}
               </p>
+
             </div>
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
               <p className="text-sm text-slate-500">
                 In Transit
               </p>
 
               <p className="mt-2 text-3xl font-bold text-blue-600">
+
                 {
                   batches.filter(
                     (batch) => batch.Status === "In Transit"
                   ).length
                 }
+
               </p>
+
             </div>
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
               <p className="text-sm text-slate-500">
                 Under Recall
               </p>
 
               <p className="mt-2 text-3xl font-bold text-red-600">
+
                 {
                   batches.filter(
                     (batch) => batch.Status === "Under Recall"
                   ).length
                 }
+
               </p>
+
             </div>
+
           </div>
 
           <button
@@ -568,22 +687,33 @@ export default function Home() {
           )}
 
           {/* BATCH TABLE */}
+
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
             <div className="px-6 py-5 border-b border-slate-200">
+
               <h3 className="text-xl font-bold text-slate-900">
                 Batch Records
               </h3>
+
             </div>
 
             {batches.length === 0 ? (
+
               <div className="p-10 text-center text-slate-500">
                 Click "Load Batches" to retrieve batch data.
               </div>
+
             ) : (
+
               <div className="overflow-x-auto">
+
                 <table className="w-full text-left">
+
                   <thead className="bg-slate-50">
+
                     <tr>
+
                       <th className="px-6 py-4 text-sm font-semibold text-slate-600">
                         Batch No.
                       </th>
@@ -607,15 +737,20 @@ export default function Home() {
                       <th className="px-6 py-4 text-sm font-semibold text-slate-600">
                         Product ID
                       </th>
+
                     </tr>
+
                   </thead>
 
                   <tbody className="divide-y divide-slate-200">
+
                     {batches.map((batch) => (
+
                       <tr
                         key={batch.Batch_id}
                         className="hover:bg-slate-50"
                       >
+
                         <td className="px-6 py-4 font-semibold text-slate-900">
                           {batch.Batch_no}
                         </td>
@@ -635,6 +770,7 @@ export default function Home() {
                         </td>
 
                         <td className="px-6 py-4">
+
                           <span
                             className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                               batch.Status === "Under Recall"
@@ -646,20 +782,204 @@ export default function Home() {
                           >
                             {batch.Status}
                           </span>
+
                         </td>
 
                         <td className="px-6 py-4 text-slate-700">
                           {batch.Product_id}
                         </td>
+
                       </tr>
+
                     ))}
+
                   </tbody>
+
                 </table>
+
               </div>
+
             )}
+
           </div>
+
         </div>
+
+        {/* =====================================================
+            PORT MONITORING
+        ===================================================== */}
+
+        <div>
+
+          <div className="mb-6">
+
+            <h2 className="text-3xl font-bold text-slate-900">
+              Port Monitoring
+            </h2>
+
+            <p className="mt-2 text-slate-500">
+              Monitor ports available in the SupplyChainX network.
+            </p>
+
+          </div>
+
+          {/* PORT SUMMARY */}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
+              <p className="text-sm text-slate-500">
+                Total Ports
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-slate-900">
+                {ports.length}
+              </p>
+
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
+              <p className="text-sm text-slate-500">
+                Countries
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-blue-600">
+                {new Set(ports.map((port) => port.Country)).size}
+              </p>
+
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
+              <p className="text-sm text-slate-500">
+                Cities
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-purple-600">
+                {new Set(ports.map((port) => port.City)).size}
+              </p>
+
+            </div>
+
+          </div>
+
+          <button
+            onClick={loadPorts}
+            disabled={portLoading}
+            className="mb-6 rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {portLoading
+              ? "Loading Ports..."
+              : "Load Ports"}
+          </button>
+
+          {portError && (
+            <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">
+              {portError}
+            </div>
+          )}
+
+          {/* PORT TABLE */}
+
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
+            <div className="px-6 py-5 border-b border-slate-200">
+
+              <h3 className="text-xl font-bold text-slate-900">
+                Port Records
+              </h3>
+
+            </div>
+
+            {ports.length === 0 ? (
+
+              <div className="p-10 text-center text-slate-500">
+                Click "Load Ports" to retrieve port data.
+              </div>
+
+            ) : (
+
+              <div className="overflow-x-auto">
+
+                <table className="w-full text-left">
+
+                  <thead className="bg-slate-50">
+
+                    <tr>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Port Code
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Port Name
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Location
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        City
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Country
+                      </th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-200">
+
+                    {ports.map((port) => (
+
+                      <tr
+                        key={port.Port_id}
+                        className="hover:bg-slate-50"
+                      >
+
+                        <td className="px-6 py-4 font-semibold text-slate-900">
+                          {port.Port_code}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {port.Port_name}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {port.Location}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {port.City}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {port.Country}
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            )}
+
+          </div>
+
+        </div>
+
       </section>
+
     </main>
   );
 }
