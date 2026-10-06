@@ -32,6 +32,16 @@ interface Port {
   Country: string;
 }
 
+interface Container {
+  Container_id: number;
+  Container_no: string;
+  Shipment_id: number;
+  Type: string;
+  Size: string;
+  Capacity: number;
+  Status: string;
+}
+
 interface User {
   id: number;
   name: string;
@@ -50,16 +60,19 @@ export default function Home() {
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [batches, setBatches] = useState<Batch[]>([]);
   const [ports, setPorts] = useState<Port[]>([]);
+  const [containers, setContainers] = useState<Container[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [shipmentLoading, setShipmentLoading] = useState(false);
   const [batchLoading, setBatchLoading] = useState(false);
   const [portLoading, setPortLoading] = useState(false);
+  const [containerLoading, setContainerLoading] = useState(false);
 
   const [error, setError] = useState("");
   const [shipmentError, setShipmentError] = useState("");
   const [batchError, setBatchError] = useState("");
   const [portError, setPortError] = useState("");
+  const [containerError, setContainerError] = useState("");
 
   // =========================================================
   // CHECK FOR EXISTING LOGIN
@@ -253,6 +266,50 @@ export default function Home() {
   }
 
   // =========================================================
+  // LOAD CONTAINERS
+  // =========================================================
+
+  async function loadContainers() {
+    if (!token) {
+      return;
+    }
+
+    setContainerLoading(true);
+    setContainerError("");
+
+    try {
+      const response = await fetch(
+        "http://localhost:5001/containers",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setContainerError(
+          data.error || "Failed to load containers"
+        );
+        return;
+      }
+
+      setContainers(data);
+    } catch (error) {
+      console.error("Container error:", error);
+
+      setContainerError(
+        "Cannot connect to backend. Make sure the backend server is running."
+      );
+    } finally {
+      setContainerLoading(false);
+    }
+  }
+
+  // =========================================================
   // LOGOUT
   // =========================================================
 
@@ -266,6 +323,7 @@ export default function Home() {
     setShipments([]);
     setBatches([]);
     setPorts([]);
+    setContainers([]);
   }
 
   // =========================================================
@@ -276,9 +334,11 @@ export default function Home() {
     return (
       <main className="min-h-screen bg-slate-100 flex items-center justify-center px-6">
         <div className="w-full max-w-md">
+
           <div className="bg-white rounded-2xl shadow-xl p-8">
 
             <div className="text-center mb-8">
+
               <h1 className="text-3xl font-bold text-slate-900">
                 SupplyChainX
               </h1>
@@ -286,11 +346,13 @@ export default function Home() {
               <p className="mt-2 text-slate-500">
                 Supply Chain Traceability System
               </p>
+
             </div>
 
             <form onSubmit={handleLogin} className="space-y-5">
 
               <div>
+
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Email
                 </label>
@@ -303,9 +365,11 @@ export default function Home() {
                   required
                   className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                 />
+
               </div>
 
               <div>
+
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Password
                 </label>
@@ -318,6 +382,7 @@ export default function Home() {
                   required
                   className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                 />
+
               </div>
 
               {error && (
@@ -337,15 +402,18 @@ export default function Home() {
             </form>
 
             <div className="mt-6 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+
               <p className="font-semibold mb-2">
                 Test Accounts
               </p>
 
               <p>Admin: admin@supplychainx.com</p>
               <p>Port Staff: port@supplychainx.com</p>
+
             </div>
 
           </div>
+
         </div>
       </main>
     );
@@ -365,6 +433,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
           <div>
+
             <h1 className="text-2xl font-bold">
               SupplyChainX
             </h1>
@@ -372,11 +441,13 @@ export default function Home() {
             <p className="text-sm text-slate-300">
               Traceability & Operations
             </p>
+
           </div>
 
           <div className="flex items-center gap-4">
 
             <div className="text-right">
+
               <p className="font-semibold">
                 {user.name}
               </p>
@@ -384,6 +455,7 @@ export default function Home() {
               <p className="text-sm text-slate-300">
                 {user.role}
               </p>
+
             </div>
 
             <button
@@ -410,6 +482,7 @@ export default function Home() {
         <div className="mb-12">
 
           <div className="mb-6">
+
             <h2 className="text-3xl font-bold text-slate-900">
               Shipment Tracking
             </h2>
@@ -417,6 +490,7 @@ export default function Home() {
             <p className="mt-2 text-slate-500">
               Track shipments retrieved from the SupplyChainX database.
             </p>
+
           </div>
 
           {/* SHIPMENT SUMMARY */}
@@ -424,6 +498,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
               <p className="text-sm text-slate-500">
                 Total Shipments
               </p>
@@ -431,34 +506,43 @@ export default function Home() {
               <p className="mt-2 text-3xl font-bold text-slate-900">
                 {shipments.length}
               </p>
+
             </div>
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
               <p className="text-sm text-slate-500">
                 At Port
               </p>
 
               <p className="mt-2 text-3xl font-bold text-blue-600">
+
                 {
                   shipments.filter(
                     (shipment) => shipment.Status === "At Port"
                   ).length
                 }
+
               </p>
+
             </div>
 
             <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
               <p className="text-sm text-slate-500">
                 Delayed
               </p>
 
               <p className="mt-2 text-3xl font-bold text-red-600">
+
                 {
                   shipments.filter(
                     (shipment) => shipment.Status === "Delayed"
                   ).length
                 }
+
               </p>
+
             </div>
 
           </div>
@@ -484,9 +568,11 @@ export default function Home() {
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
 
             <div className="px-6 py-5 border-b border-slate-200">
+
               <h3 className="text-xl font-bold text-slate-900">
                 Shipment Records
               </h3>
+
             </div>
 
             {shipments.length === 0 ? (
@@ -809,7 +895,7 @@ export default function Home() {
             PORT MONITORING
         ===================================================== */}
 
-        <div>
+        <div className="mb-12">
 
           <div className="mb-6">
 
@@ -960,6 +1046,211 @@ export default function Home() {
 
                         <td className="px-6 py-4 text-slate-700">
                           {port.Country}
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            )}
+
+          </div>
+
+        </div>
+
+        {/* =====================================================
+            CONTAINER TRACKING
+        ===================================================== */}
+
+        <div>
+
+          <div className="mb-6">
+
+            <h2 className="text-3xl font-bold text-slate-900">
+              Container Tracking
+            </h2>
+
+            <p className="mt-2 text-slate-500">
+              Track containers assigned to shipments.
+            </p>
+
+          </div>
+
+          {/* CONTAINER SUMMARY */}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
+              <p className="text-sm text-slate-500">
+                Total Containers
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-slate-900">
+                {containers.length}
+              </p>
+
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
+              <p className="text-sm text-slate-500">
+                Reefer Containers
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-blue-600">
+
+                {
+                  containers.filter(
+                    (container) => container.Type === "Reefer"
+                  ).length
+                }
+
+              </p>
+
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+
+              <p className="text-sm text-slate-500">
+                Delayed
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-red-600">
+
+                {
+                  containers.filter(
+                    (container) => container.Status === "Delayed"
+                  ).length
+                }
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <button
+            onClick={loadContainers}
+            disabled={containerLoading}
+            className="mb-6 rounded-lg bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {containerLoading
+              ? "Loading Containers..."
+              : "Load Containers"}
+          </button>
+
+          {containerError && (
+            <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">
+              {containerError}
+            </div>
+          )}
+
+          {/* CONTAINER TABLE */}
+
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
+            <div className="px-6 py-5 border-b border-slate-200">
+
+              <h3 className="text-xl font-bold text-slate-900">
+                Container Records
+              </h3>
+
+            </div>
+
+            {containers.length === 0 ? (
+
+              <div className="p-10 text-center text-slate-500">
+                Click "Load Containers" to retrieve container data.
+              </div>
+
+            ) : (
+
+              <div className="overflow-x-auto">
+
+                <table className="w-full text-left">
+
+                  <thead className="bg-slate-50">
+
+                    <tr>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Container No.
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Shipment ID
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Type
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Size
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Capacity
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Status
+                      </th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-200">
+
+                    {containers.map((container) => (
+
+                      <tr
+                        key={container.Container_id}
+                        className="hover:bg-slate-50"
+                      >
+
+                        <td className="px-6 py-4 font-semibold text-slate-900">
+                          {container.Container_no}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {container.Shipment_id}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {container.Type}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {container.Size}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {container.Capacity}
+                        </td>
+
+                        <td className="px-6 py-4">
+
+                          <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                              container.Status === "Delivered"
+                                ? "bg-green-100 text-green-700"
+                                : container.Status === "Delayed"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-blue-100 text-blue-700"
+                            }`}
+                          >
+                            {container.Status}
+                          </span>
+
                         </td>
 
                       </tr>
