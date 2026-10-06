@@ -13,6 +13,16 @@ interface Shipment {
   Destination_port_id: number;
 }
 
+interface Batch {
+  Batch_id: number;
+  Batch_no: string;
+  Production_date: string;
+  Quantity: number;
+  Unit: string;
+  Status: string;
+  Product_id: number;
+}
+
 interface User {
   id: number;
   name: string;
@@ -29,12 +39,15 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
 
   const [shipments, setShipments] = useState<Shipment[]>([]);
+  const [batches, setBatches] = useState<Batch[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [shipmentLoading, setShipmentLoading] = useState(false);
+  const [batchLoading, setBatchLoading] = useState(false);
 
   const [error, setError] = useState("");
   const [shipmentError, setShipmentError] = useState("");
+  const [batchError, setBatchError] = useState("");
 
   // =========================================================
   // CHECK FOR EXISTING LOGIN
@@ -144,6 +157,48 @@ export default function Home() {
   }
 
   // =========================================================
+  // LOAD BATCHES
+  // =========================================================
+
+  async function loadBatches() {
+    if (!token) {
+      return;
+    }
+
+    setBatchLoading(true);
+    setBatchError("");
+
+    try {
+      const response = await fetch(
+        "http://localhost:5001/batches",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setBatchError(data.error || "Failed to load batches");
+        return;
+      }
+
+      setBatches(data);
+    } catch (error) {
+      console.error("Batch error:", error);
+
+      setBatchError(
+        "Cannot connect to backend. Make sure the backend server is running."
+      );
+    } finally {
+      setBatchLoading(false);
+    }
+  }
+
+  // =========================================================
   // LOGOUT
   // =========================================================
 
@@ -154,6 +209,7 @@ export default function Home() {
     setToken(null);
     setUser(null);
     setShipments([]);
+    setBatches([]);
   }
 
   // =========================================================
@@ -226,13 +282,8 @@ export default function Home() {
                 Test Accounts
               </p>
 
-              <p>
-                Admin: admin@supplychainx.com
-              </p>
-
-              <p>
-                Port Staff: port@supplychainx.com
-              </p>
+              <p>Admin: admin@supplychainx.com</p>
+              <p>Port Staff: port@supplychainx.com</p>
             </div>
           </div>
         </div>
@@ -241,7 +292,7 @@ export default function Home() {
   }
 
   // =========================================================
-  // DASHBOARD / SHIPMENT TRACKING PAGE
+  // DASHBOARD
   // =========================================================
 
   return (
@@ -255,7 +306,7 @@ export default function Home() {
             </h1>
 
             <p className="text-sm text-slate-300">
-              Shipment Tracking
+              Traceability & Operations
             </p>
           </div>
 
@@ -282,170 +333,331 @@ export default function Home() {
 
       {/* CONTENT */}
       <section className="max-w-7xl mx-auto px-6 py-8">
-        {/* PAGE TITLE */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-slate-900">
-            Shipment Tracking
-          </h2>
 
-          <p className="mt-2 text-slate-500">
-            Track shipments retrieved from the SupplyChainX database.
-          </p>
-        </div>
+        {/* SHIPMENT TRACKING */}
+        <div className="mb-12">
+          <div className="mb-6">
+            <h2 className="text-3xl font-bold text-slate-900">
+              Shipment Tracking
+            </h2>
 
-        {/* SUMMARY CARDS */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
-            <p className="text-sm text-slate-500">
-              Total Shipments
-            </p>
-
-            <p className="mt-2 text-3xl font-bold text-slate-900">
-              {shipments.length}
+            <p className="mt-2 text-slate-500">
+              Track shipments retrieved from the SupplyChainX database.
             </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
-            <p className="text-sm text-slate-500">
-              At Port
-            </p>
+          {/* SHIPMENT SUMMARY */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+              <p className="text-sm text-slate-500">
+                Total Shipments
+              </p>
 
-            <p className="mt-2 text-3xl font-bold text-blue-600">
-              {
-                shipments.filter(
-                  (shipment) => shipment.Status === "At Port"
-                ).length
-              }
-            </p>
+              <p className="mt-2 text-3xl font-bold text-slate-900">
+                {shipments.length}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+              <p className="text-sm text-slate-500">
+                At Port
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-blue-600">
+                {
+                  shipments.filter(
+                    (shipment) => shipment.Status === "At Port"
+                  ).length
+                }
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+              <p className="text-sm text-slate-500">
+                Delayed
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-red-600">
+                {
+                  shipments.filter(
+                    (shipment) => shipment.Status === "Delayed"
+                  ).length
+                }
+              </p>
+            </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
-            <p className="text-sm text-slate-500">
-              Delayed
-            </p>
-
-            <p className="mt-2 text-3xl font-bold text-red-600">
-              {
-                shipments.filter(
-                  (shipment) => shipment.Status === "Delayed"
-                ).length
-              }
-            </p>
-          </div>
-        </div>
-
-        {/* LOAD BUTTON */}
-        <div className="mb-6">
           <button
             onClick={loadShipments}
             disabled={shipmentLoading}
-            className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mb-6 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {shipmentLoading
               ? "Loading Shipments..."
               : "Load Shipments"}
           </button>
-        </div>
 
-        {/* ERROR */}
-        {shipmentError && (
-          <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">
-            {shipmentError}
-          </div>
-        )}
-
-        {/* SHIPMENT TABLE */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="px-6 py-5 border-b border-slate-200">
-            <h3 className="text-xl font-bold text-slate-900">
-              Shipment Records
-            </h3>
-          </div>
-
-          {shipments.length === 0 ? (
-            <div className="p-10 text-center text-slate-500">
-              Click "Load Shipments" to retrieve shipment data.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
-                      Shipment No.
-                    </th>
-
-                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
-                      Ship Name
-                    </th>
-
-                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
-                      Voyage
-                    </th>
-
-                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
-                      Date
-                    </th>
-
-                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
-                      Status
-                    </th>
-
-                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
-                      Route
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-slate-200">
-                  {shipments.map((shipment) => (
-                    <tr
-                      key={shipment.Shipment_id}
-                      className="hover:bg-slate-50"
-                    >
-                      <td className="px-6 py-4 font-semibold text-slate-900">
-                        {shipment.Shipment_no}
-                      </td>
-
-                      <td className="px-6 py-4 text-slate-700">
-                        {shipment.Ship_name}
-                      </td>
-
-                      <td className="px-6 py-4 text-slate-700">
-                        {shipment.Voyage_no}
-                      </td>
-
-                      <td className="px-6 py-4 text-slate-700">
-                        {new Date(
-                          shipment.Shipment_date
-                        ).toLocaleDateString()}
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                            shipment.Status === "Delivered"
-                              ? "bg-green-100 text-green-700"
-                              : shipment.Status === "Delayed"
-                              ? "bg-red-100 text-red-700"
-                              : "bg-blue-100 text-blue-700"
-                          }`}
-                        >
-                          {shipment.Status}
-                        </span>
-                      </td>
-
-                      <td className="px-6 py-4 text-sm text-slate-600">
-                        Port {shipment.Origin_port_id}
-                        {" → "}
-                        Port {shipment.Destination_port_id}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {shipmentError && (
+            <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">
+              {shipmentError}
             </div>
           )}
+
+          {/* SHIPMENT TABLE */}
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="px-6 py-5 border-b border-slate-200">
+              <h3 className="text-xl font-bold text-slate-900">
+                Shipment Records
+              </h3>
+            </div>
+
+            {shipments.length === 0 ? (
+              <div className="p-10 text-center text-slate-500">
+                Click "Load Shipments" to retrieve shipment data.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50">
+                    <tr>
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Shipment No.
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Ship Name
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Voyage
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Date
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Status
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Route
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-200">
+                    {shipments.map((shipment) => (
+                      <tr
+                        key={shipment.Shipment_id}
+                        className="hover:bg-slate-50"
+                      >
+                        <td className="px-6 py-4 font-semibold text-slate-900">
+                          {shipment.Shipment_no}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {shipment.Ship_name}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {shipment.Voyage_no}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {new Date(
+                            shipment.Shipment_date
+                          ).toLocaleDateString()}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                              shipment.Status === "Delivered"
+                                ? "bg-green-100 text-green-700"
+                                : shipment.Status === "Delayed"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-blue-100 text-blue-700"
+                            }`}
+                          >
+                            {shipment.Status}
+                          </span>
+                        </td>
+
+                        <td className="px-6 py-4 text-sm text-slate-600">
+                          Port {shipment.Origin_port_id}
+                          {" → "}
+                          Port {shipment.Destination_port_id}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* BATCH TRACKING */}
+        <div>
+          <div className="mb-6">
+            <h2 className="text-3xl font-bold text-slate-900">
+              Batch Tracking
+            </h2>
+
+            <p className="mt-2 text-slate-500">
+              Track product batches and their current status.
+            </p>
+          </div>
+
+          {/* BATCH SUMMARY */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+              <p className="text-sm text-slate-500">
+                Total Batches
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-slate-900">
+                {batches.length}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+              <p className="text-sm text-slate-500">
+                In Transit
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-blue-600">
+                {
+                  batches.filter(
+                    (batch) => batch.Status === "In Transit"
+                  ).length
+                }
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+              <p className="text-sm text-slate-500">
+                Under Recall
+              </p>
+
+              <p className="mt-2 text-3xl font-bold text-red-600">
+                {
+                  batches.filter(
+                    (batch) => batch.Status === "Under Recall"
+                  ).length
+                }
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={loadBatches}
+            disabled={batchLoading}
+            className="mb-6 rounded-lg bg-purple-600 px-6 py-3 font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {batchLoading
+              ? "Loading Batches..."
+              : "Load Batches"}
+          </button>
+
+          {batchError && (
+            <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">
+              {batchError}
+            </div>
+          )}
+
+          {/* BATCH TABLE */}
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="px-6 py-5 border-b border-slate-200">
+              <h3 className="text-xl font-bold text-slate-900">
+                Batch Records
+              </h3>
+            </div>
+
+            {batches.length === 0 ? (
+              <div className="p-10 text-center text-slate-500">
+                Click "Load Batches" to retrieve batch data.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50">
+                    <tr>
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Batch No.
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Production Date
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Quantity
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Unit
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Status
+                      </th>
+
+                      <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                        Product ID
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-200">
+                    {batches.map((batch) => (
+                      <tr
+                        key={batch.Batch_id}
+                        className="hover:bg-slate-50"
+                      >
+                        <td className="px-6 py-4 font-semibold text-slate-900">
+                          {batch.Batch_no}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {new Date(
+                            batch.Production_date
+                          ).toLocaleDateString()}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {batch.Quantity}
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {batch.Unit}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                              batch.Status === "Under Recall"
+                                ? "bg-red-100 text-red-700"
+                                : batch.Status === "Delivered"
+                                ? "bg-green-100 text-green-700"
+                                : "bg-blue-100 text-blue-700"
+                            }`}
+                          >
+                            {batch.Status}
+                          </span>
+                        </td>
+
+                        <td className="px-6 py-4 text-slate-700">
+                          {batch.Product_id}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </main>
