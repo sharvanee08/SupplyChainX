@@ -1,0 +1,453 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+
+interface Shipment {
+  Shipment_id: number;
+  Shipment_no: string;
+  Shipment_date: string;
+  Ship_name: string;
+  Voyage_no: string;
+  Status: string;
+  Origin_port_id: number;
+  Destination_port_id: number;
+}
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+}
+
+export default function Home() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+
+  const [shipments, setShipments] = useState<Shipment[]>([]);
+
+  const [loading, setLoading] = useState(false);
+  const [shipmentLoading, setShipmentLoading] = useState(false);
+
+  const [error, setError] = useState("");
+  const [shipmentError, setShipmentError] = useState("");
+
+  // =========================================================
+  // CHECK FOR EXISTING LOGIN
+  // =========================================================
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("supplychainx_token");
+    const savedUser = localStorage.getItem("supplychainx_user");
+
+    if (savedToken && savedUser) {
+      setToken(savedToken);
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
+
+  // =========================================================
+  // LOGIN
+  // =========================================================
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("http://localhost:5001/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Login failed");
+        return;
+      }
+
+      localStorage.setItem("supplychainx_token", data.token);
+      localStorage.setItem(
+        "supplychainx_user",
+        JSON.stringify(data.user)
+      );
+
+      setToken(data.token);
+      setUser(data.user);
+
+      setEmail("");
+      setPassword("");
+    } catch (error) {
+      console.error("Login error:", error);
+
+      setError(
+        "Cannot connect to backend. Make sure the backend server is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // =========================================================
+  // LOAD SHIPMENTS
+  // =========================================================
+
+  async function loadShipments() {
+    if (!token) {
+      return;
+    }
+
+    setShipmentLoading(true);
+    setShipmentError("");
+
+    try {
+      const response = await fetch(
+        "http://localhost:5001/shipments",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setShipmentError(data.error || "Failed to load shipments");
+        return;
+      }
+
+      setShipments(data);
+    } catch (error) {
+      console.error("Shipment error:", error);
+
+      setShipmentError(
+        "Cannot connect to backend. Make sure the backend server is running."
+      );
+    } finally {
+      setShipmentLoading(false);
+    }
+  }
+
+  // =========================================================
+  // LOGOUT
+  // =========================================================
+
+  function handleLogout() {
+    localStorage.removeItem("supplychainx_token");
+    localStorage.removeItem("supplychainx_user");
+
+    setToken(null);
+    setUser(null);
+    setShipments([]);
+  }
+
+  // =========================================================
+  // LOGIN PAGE
+  // =========================================================
+
+  if (!token || !user) {
+    return (
+      <main className="min-h-screen bg-slate-100 flex items-center justify-center px-6">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-xl p-8">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-bold text-slate-900">
+                SupplyChainX
+              </h1>
+
+              <p className="mt-2 text-slate-500">
+                Supply Chain Traceability System
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Email
+                </label>
+
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="Enter your email"
+                  required
+                  className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Password
+                </label>
+
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  required
+                  className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Logging in..." : "Login"}
+              </button>
+            </form>
+
+            <div className="mt-6 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+              <p className="font-semibold mb-2">
+                Test Accounts
+              </p>
+
+              <p>
+                Admin: admin@supplychainx.com
+              </p>
+
+              <p>
+                Port Staff: port@supplychainx.com
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // =========================================================
+  // DASHBOARD / SHIPMENT TRACKING PAGE
+  // =========================================================
+
+  return (
+    <main className="min-h-screen bg-slate-100">
+      {/* HEADER */}
+      <header className="bg-slate-900 text-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">
+              SupplyChainX
+            </h1>
+
+            <p className="text-sm text-slate-300">
+              Shipment Tracking
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="font-semibold">
+                {user.name}
+              </p>
+
+              <p className="text-sm text-slate-300">
+                {user.role}
+              </p>
+            </div>
+
+            <button
+              onClick={handleLogout}
+              className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold hover:bg-red-600"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* CONTENT */}
+      <section className="max-w-7xl mx-auto px-6 py-8">
+        {/* PAGE TITLE */}
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-slate-900">
+            Shipment Tracking
+          </h2>
+
+          <p className="mt-2 text-slate-500">
+            Track shipments retrieved from the SupplyChainX database.
+          </p>
+        </div>
+
+        {/* SUMMARY CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+            <p className="text-sm text-slate-500">
+              Total Shipments
+            </p>
+
+            <p className="mt-2 text-3xl font-bold text-slate-900">
+              {shipments.length}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+            <p className="text-sm text-slate-500">
+              At Port
+            </p>
+
+            <p className="mt-2 text-3xl font-bold text-blue-600">
+              {
+                shipments.filter(
+                  (shipment) => shipment.Status === "At Port"
+                ).length
+              }
+            </p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+            <p className="text-sm text-slate-500">
+              Delayed
+            </p>
+
+            <p className="mt-2 text-3xl font-bold text-red-600">
+              {
+                shipments.filter(
+                  (shipment) => shipment.Status === "Delayed"
+                ).length
+              }
+            </p>
+          </div>
+        </div>
+
+        {/* LOAD BUTTON */}
+        <div className="mb-6">
+          <button
+            onClick={loadShipments}
+            disabled={shipmentLoading}
+            className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {shipmentLoading
+              ? "Loading Shipments..."
+              : "Load Shipments"}
+          </button>
+        </div>
+
+        {/* ERROR */}
+        {shipmentError && (
+          <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-700">
+            {shipmentError}
+          </div>
+        )}
+
+        {/* SHIPMENT TABLE */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200">
+            <h3 className="text-xl font-bold text-slate-900">
+              Shipment Records
+            </h3>
+          </div>
+
+          {shipments.length === 0 ? (
+            <div className="p-10 text-center text-slate-500">
+              Click "Load Shipments" to retrieve shipment data.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                      Shipment No.
+                    </th>
+
+                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                      Ship Name
+                    </th>
+
+                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                      Voyage
+                    </th>
+
+                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                      Date
+                    </th>
+
+                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                      Status
+                    </th>
+
+                    <th className="px-6 py-4 text-sm font-semibold text-slate-600">
+                      Route
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-slate-200">
+                  {shipments.map((shipment) => (
+                    <tr
+                      key={shipment.Shipment_id}
+                      className="hover:bg-slate-50"
+                    >
+                      <td className="px-6 py-4 font-semibold text-slate-900">
+                        {shipment.Shipment_no}
+                      </td>
+
+                      <td className="px-6 py-4 text-slate-700">
+                        {shipment.Ship_name}
+                      </td>
+
+                      <td className="px-6 py-4 text-slate-700">
+                        {shipment.Voyage_no}
+                      </td>
+
+                      <td className="px-6 py-4 text-slate-700">
+                        {new Date(
+                          shipment.Shipment_date
+                        ).toLocaleDateString()}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <span
+                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                            shipment.Status === "Delivered"
+                              ? "bg-green-100 text-green-700"
+                              : shipment.Status === "Delayed"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-blue-100 text-blue-700"
+                          }`}
+                        >
+                          {shipment.Status}
+                        </span>
+                      </td>
+
+                      <td className="px-6 py-4 text-sm text-slate-600">
+                        Port {shipment.Origin_port_id}
+                        {" → "}
+                        Port {shipment.Destination_port_id}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
