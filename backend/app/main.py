@@ -1,9 +1,10 @@
 from fastapi import FastAPI
-from app.routers import sensors
+from app.routers import sensors, analytics
 
 app = FastAPI(title="SupplyChainX API")
 
 app.include_router(sensors.router)
+app.include_router(analytics.router)
 
 
 @app.get("/")
