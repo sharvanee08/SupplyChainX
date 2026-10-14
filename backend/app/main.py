@@ -1,5 +1,12 @@
 from fastapi import FastAPI
-from app.routers import sensors, analytics, recalls, recall_impact, dashboard
+from app.routers import (
+    sensors,
+    analytics,
+    recalls,
+    recall_impact,
+    dashboard,
+    auth,
+)
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="SupplyChainX API")
 
@@ -16,6 +23,7 @@ app.include_router(analytics.router)
 app.include_router(recalls.router)
 app.include_router(recall_impact.router)
 app.include_router(dashboard.router)
+app.include_router(auth.router)
 
 @app.get("/")
 def root():
