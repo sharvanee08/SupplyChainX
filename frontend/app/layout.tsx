@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AuthControls from "./components/AuthControls";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default function RootLayout({
               SupplyChainX
             </Link>
 
-            <div className="flex gap-6">
+            <div className="flex items-center gap-6">
               <Link
                 href="/dashboard"
                 className="font-medium text-gray-700 hover:text-blue-600"
@@ -52,6 +53,8 @@ export default function RootLayout({
               >
                 Recall Impact
               </Link>
+
+              <AuthControls />
             </div>
           </div>
         </nav>

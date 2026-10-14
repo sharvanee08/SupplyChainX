@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ProtectedPage from "../components/ProtectedPage";
 
 type DashboardData = {
   total_batches: number;
@@ -16,32 +17,35 @@ export default function Dashboard() {
   useEffect(() => {
     fetch("http://127.0.0.1:8000/dashboard/")
       .then((response) => response.json())
-      .then((result) => setData(result));
+      .then((result) => setData(result))
+      .catch((error) => console.error("Dashboard fetch failed:", error));
   }, []);
 
   return (
-    <main className="min-h-screen bg-gray-100 p-8">
-      <h1 className="text-4xl font-bold text-gray-900">
-        SupplyChainX Dashboard
-      </h1>
+    <ProtectedPage>
+      <main className="min-h-screen bg-gray-100 p-8">
+        <h1 className="text-4xl font-bold text-gray-900">
+          SupplyChainX Dashboard
+        </h1>
 
-      <p className="mt-2 mb-8 text-gray-700">
-        Supply chain overview and real-time analytics
-      </p>
+        <p className="mt-2 mb-8 text-gray-700">
+          Supply chain overview and real-time analytics
+        </p>
 
-      {data && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-          <Card title="Total Batches" value={data.total_batches} />
-          <Card title="Total Shipments" value={data.total_shipments} />
-          <Card title="Total Recalls" value={data.total_recalls} />
-          <Card title="Total Retailers" value={data.total_retailers} />
-          <Card
-            title="Temperature Violations"
-            value={data.sensor_temperature_violations}
-          />
-        </div>
-      )}
-    </main>
+        {data && (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+            <Card title="Total Batches" value={data.total_batches} />
+            <Card title="Total Shipments" value={data.total_shipments} />
+            <Card title="Total Recalls" value={data.total_recalls} />
+            <Card title="Total Retailers" value={data.total_retailers} />
+            <Card
+              title="Temperature Violations"
+              value={data.sensor_temperature_violations}
+            />
+          </div>
+        )}
+      </main>
+    </ProtectedPage>
   );
 }
 
