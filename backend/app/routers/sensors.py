@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends
-from app.auth import get_current_user
+from app.auth import require_roles
 from app.db.mongodb import sensor_logs
 
 router = APIRouter(prefix="/sensors", tags=["Sensors"])
 
 
-@router.get("/", dependencies=[Depends(get_current_user)])
+@router.get("/", dependencies=[Depends(require_roles("Admin", "Manufacturer"))])
 def get_sensor_logs():
     logs = list(
         sensor_logs.find(
@@ -16,7 +16,7 @@ def get_sensor_logs():
 
     return logs
 
-@router.get("/violations", dependencies=[Depends(get_current_user)])
+@router.get("/violations", dependencies=[Depends(require_roles("Admin", "Manufacturer"))])
 def get_temperature_violations():
     logs = list(
         sensor_logs.find(

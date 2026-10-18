@@ -1,12 +1,12 @@
 from fastapi import APIRouter
 from app.db.mysql import get_mysql_connection
 from fastapi import APIRouter, Depends
-from app.auth import get_current_user
+from app.auth import require_roles
 
 router = APIRouter(prefix="/recalls", tags=["Recalls"])
 
 
-@router.get("/", dependencies=[Depends(get_current_user)])
+@router.get("/", dependencies=[Depends(require_roles("Admin", "Manufacturer", "Retailer"))])
 def get_recalls():
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)

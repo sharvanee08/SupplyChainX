@@ -1,26 +1,47 @@
-from fastapi import APIRouter
+
+from fastapi import APIRouter, Depends, HTTPException
 from app.db.mysql import get_mysql_connection
-from fastapi import APIRouter, Depends
-from app.auth import get_current_user
+from app.auth import require_roles
 
-router = APIRouter(prefix="/recall-impact", tags=["Recall Impact"])
+router = APIRouter(
+    prefix="/recall-impact",
+    tags=["Recall Impact"],
+)
 
 
-@router.get("/", dependencies=[Depends(get_current_user)])
+@router.get(
+    "/",
+    dependencies=[
+        Depends(require_roles("Admin", "Manufacturer", "Retailer"))
+    ],
+)
 def get_recall_impact():
-    conn = get_mysql_connection()
-    cursor = conn.cursor(dictionary=True)
+    conn = None
+    cursor = None
 
-    query = """
-        SELECT *
-        FROM vw_recall_impact
-        ORDER BY Recall_id, Shipment_id, Retailer_id
-    """
+    try:
+        conn = get_mysql_connection()
+        cursor = conn.cursor(dictionary=True)
 
-    cursor.execute(query)
-    impact = cursor.fetchall()
+        query = """
+            SELECT *
+            FROM vw_recall_impact
+            ORDER BY Recall_id, Shipment_id, Retailer_id
+        """
 
-    cursor.close()
-    conn.close()
+        cursor.execute(query)
+        impact = cursor.fetchall()
 
-    return impact
+        return impact
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve recall impact data",
+        ) from exc
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conn is not None:
+            conn.close()
