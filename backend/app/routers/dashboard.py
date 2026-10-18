@@ -1,11 +1,13 @@
 from fastapi import APIRouter
 from app.db.mysql import get_mysql_connection
 from app.db.mongodb import sensor_logs
+from fastapi import APIRouter, Depends
+from app.auth import get_current_user
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(get_current_user)])
 def get_dashboard():
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)

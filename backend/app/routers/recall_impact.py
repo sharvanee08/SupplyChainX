@@ -1,10 +1,12 @@
 from fastapi import APIRouter
 from app.db.mysql import get_mysql_connection
+from fastapi import APIRouter, Depends
+from app.auth import get_current_user
 
 router = APIRouter(prefix="/recall-impact", tags=["Recall Impact"])
 
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(get_current_user)])
 def get_recall_impact():
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)
