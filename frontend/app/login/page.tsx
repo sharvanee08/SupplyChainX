@@ -30,6 +30,7 @@ export default function LoginPage() {
       }
 
       sessionStorage.setItem("supplychainx_user", JSON.stringify(data.user));
+      sessionStorage.setItem("supplychainx_token", data.access_token);
       router.push("/dashboard");
     } catch {
       setError("Unable to connect to the server. Check that the backend is running.");

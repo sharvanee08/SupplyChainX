@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ProtectedPage from "../components/ProtectedPage";
+import { apiFetch } from "@/lib/api";
 
 type Recall = {
   Recall_id: number;
@@ -18,7 +19,7 @@ export default function Recalls() {
   const [recalls, setRecalls] = useState<Recall[]>([]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/recalls/")
+    apiFetch("/recalls/")
       .then((response) => response.json())
       .then((data) => setRecalls(data));
   }, []);

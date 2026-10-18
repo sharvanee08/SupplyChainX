@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ProtectedPage from "../components/ProtectedPage";
+import { apiFetch } from "@/lib/api";
 
 type DashboardData = {
   total_batches: number;
@@ -15,7 +16,7 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/dashboard/")
+    apiFetch("/dashboard/")
       .then((response) => response.json())
       .then((result) => setData(result))
       .catch((error) => console.error("Dashboard fetch failed:", error));

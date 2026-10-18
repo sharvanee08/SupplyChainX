@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ProtectedPage from "../components/ProtectedPage";
+import { apiFetch } from "@/lib/api";
 
 type TemperatureData = {
   _id: number;
@@ -23,12 +24,8 @@ export default function SensorAnalytics() {
 
   useEffect(() => {
     Promise.all([
-      fetch("http://127.0.0.1:8000/analytics/temperature").then((r) =>
-        r.json()
-      ),
-      fetch("http://127.0.0.1:8000/analytics/humidity").then((r) =>
-        r.json()
-      ),
+      apiFetch("/analytics/temperature").then((r) => r.json()),
+      apiFetch("/analytics/humidity").then((r) => r.json()),
     ]).then(([temp, humid]) => {
       setTemperature(temp);
       setHumidity(humid);
