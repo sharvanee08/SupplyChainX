@@ -31,6 +31,7 @@ export default function LoginPage() {
 
       sessionStorage.setItem("supplychainx_user", JSON.stringify(data.user));
       sessionStorage.setItem("supplychainx_token", data.access_token);
+      window.dispatchEvent(new Event("auth-changed"));
       router.push("/dashboard");
     } catch {
       setError("Unable to connect to the server. Check that the backend is running.");
