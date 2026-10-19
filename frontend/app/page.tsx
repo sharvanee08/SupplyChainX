@@ -50,7 +50,8 @@ interface User {
   status: string;
 }
 
-const API_URL = "http://localhost:5001";
+const API_URL = "http://127.0.0.1:8000";
+const EXPRESS_API_URL = "http://127.0.0.1:5000";
 
 export default function Home() {
   const [email, setEmail] = useState("");
@@ -111,7 +112,7 @@ export default function Home() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/login`, {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -129,13 +130,13 @@ export default function Home() {
         return;
       }
 
-      localStorage.setItem("supplychainx_token", data.token);
+      localStorage.setItem("supplychainx_token", data.access_token);
       localStorage.setItem(
         "supplychainx_user",
         JSON.stringify(data.user)
       );
 
-      setToken(data.token);
+      setToken(data.access_token);
       setUser(data.user);
 
       setEmail("");
@@ -158,7 +159,7 @@ export default function Home() {
     setShipmentError("");
 
     try {
-      const response = await fetch(`${API_URL}/shipments`, {
+      const response = await fetch(`${EXPRESS_API_URL}/shipments`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -189,7 +190,7 @@ export default function Home() {
     setBatchError("");
 
     try {
-      const response = await fetch(`${API_URL}/batches`, {
+      const response = await fetch(`${EXPRESS_API_URL}/batches`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -220,7 +221,7 @@ export default function Home() {
     setPortError("");
 
     try {
-      const response = await fetch(`${API_URL}/ports`, {
+      const response = await fetch(`${EXPRESS_API_URL}/ports`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -251,7 +252,7 @@ export default function Home() {
     setContainerError("");
 
     try {
-      const response = await fetch(`${API_URL}/containers`, {
+      const response = await fetch(`${EXPRESS_API_URL}/containers`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
