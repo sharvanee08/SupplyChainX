@@ -13,7 +13,7 @@ This document records the testing performed for the SupplyChainX Integrated Supp
 | Relational database | MySQL |
 | Sensor data database | MongoDB |
 | API authentication | JWT |
-| Testing tools | Terminal, curl, web browser |
+| Testing tools | Terminal, curl, web browser, Node.js |
 
 ## 3. Backend API Testing
 
@@ -26,6 +26,11 @@ This document records the testing performed for the SupplyChainX Integrated Supp
 | BE-05 | Retrieve ports using an Admin token | API returns port records | 3 port records returned | PASS |
 | BE-06 | Retrieve containers using an Admin token | API returns container records | 3 container records returned | PASS |
 | BE-07 | Access `GET /shipments` without a token | API denies the request | Returned `Access token required` | PASS |
+| BE-08 | Login with invalid email and password | HTTP 401; login rejected | Returned `Invalid email or password` | PASS |
+| BE-09 | Login with email but no password | HTTP 400; missing credentials rejected | Returned `Email and password are required` | PASS |
+| BE-10 | Login using Admin email and incorrect password | HTTP 401; login rejected | Returned `Invalid email or password` | PASS |
+| BE-12 | Manufacturer token accesses `GET /shipments` | HTTP 403; access denied | Returned `Access denied` | PASS |
+| BE-13 | Retailer token accesses `GET /shipments` | HTTP 403; access denied | Returned `Access denied` | PASS |
 
 ## 4. Frontend Testing
 
@@ -62,9 +67,12 @@ This document records the testing performed for the SupplyChainX Integrated Supp
 5. The four frontend tracking modules displayed the expected records.
 6. Search and filter operations returned the expected matching records.
 7. Frontend text and table content were readable after the UI changes.
+8. Login requests with invalid credentials were rejected.
+9. Login requests missing a password were rejected.
+10. Manufacturer and Retailer role tokens were denied access to the shipments endpoint.
 
 ## 7. Conclusion
 
-The tested Member 1 Traceability and Operations functionality of SupplyChainX performed as expected during the recorded tests. The backend APIs, Admin authentication, unauthorized access protection, frontend tracking sections, and tested search and filter operations passed.
+The tested Member 1 Traceability and Operations functionality of SupplyChainX performed as expected during the recorded tests. The backend APIs, authentication checks, role-based authorization checks, frontend tracking sections, and tested search and filter operations passed.
 
-Note: These results cover the tests listed in this document. Additional testing, including invalid credentials, Port Staff authorization, and broader database testing, should be recorded separately when performed.
+Note: These results cover the tests listed in this document. Port Staff authorization and broader database testing remain to be verified separately.
