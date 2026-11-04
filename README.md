@@ -18,7 +18,7 @@ SupplyChainX aims to address these challenges through a centralized system for s
 - Product batch tracking
 - Container tracking and filtering
 - Port monitoring and bottleneck visibility
-- Product recall and recall-impact data support
+- Product recall and recall-impact analysis
 - MongoDB sensor-log storage and queries
 - Temperature and humidity analysis
 - Role-based access control
@@ -30,7 +30,7 @@ SupplyChainX aims to address these challenges through a centralized system for s
 | Component | Technologies |
 |---|---|
 | Frontend | Next.js, React, TypeScript |
-| Backend | Node.js, Express.js |
+| Backend | Python, FastAPI, Node.js, Express.js |
 | Relational Database | MySQL |
 | NoSQL Database | MongoDB |
 | Authentication | JWT, bcrypt |
@@ -63,14 +63,66 @@ The project includes sample sensor documents, indexes, and queries for:
 - Identifying high-temperature readings
 - Filtering records by timestamp
 - Sorting sensor readings chronologically
+- Performing sensor-data aggregation and analytics
+
+## Authentication and Role-Based Access Control
+
+SupplyChainX implements **JWT-based authentication** and **Role-Based Access Control (RBAC)** to ensure that users can access only the resources permitted for their roles.
+
+### Authentication
+
+- Users authenticate using their registered credentials.
+- The backend generates a JWT after successful login.
+- Protected API endpoints validate the JWT before processing requests.
+- The backend verifies that the user account exists and is active.
+- Passwords are securely handled using bcrypt hashing.
+
+### Authorization
+
+The `require_roles()` dependency in `backend/app/routers/auth.py` provides role-based access control.
+
+Two important functions are used:
+
+- `get_current_user()` validates the JWT, retrieves the authenticated user's details from MySQL, and checks whether the account is active.
+- `require_roles(*allowed_roles)` checks whether the authenticated user's role is authorized to access a particular endpoint.
+
+HTTP responses for authorization include:
+
+- **401 Unauthorized:** Invalid or expired token, or unavailable account.
+- **403 Forbidden:** Authenticated user does not have permission to access the requested resource.
+
+### Role-Based Permissions
+
+The application supports four user roles:
+
+| Module / Functionality | Admin | Manufacturer | Retailer | Port Officer |
+|---|:---:|:---:|:---:|:---:|
+| Dashboard | Yes | Yes | Yes | No |
+| Sensor Analytics | Yes | Yes | No | No |
+| Recall Management | Yes | Yes | Yes | No |
+| Recall Impact | Yes | Yes | Yes | No |
+| Shipment Tracking | Yes | No | No | Yes |
+| Batch Tracking | Yes | No | No | Yes |
+| Container Tracking | Yes | No | No | Yes |
+| Port Monitoring | Yes | No | No | Yes |
+
+*Note: This table describes the intended role permissions. Actual endpoint access is enforced through role dependencies in the respective backend routers. Administrative operations may have additional restrictions.*
 
 ## Project Structure
 
 ```text
 SupplyChainX/
 ├── backend/
+│   ├── app/
+│   │   ├── routers/
+│   │   │   ├── auth.py
+│   │   │   ├── dashboard.py
+│   │   │   ├── sensors.py
+│   │   │   └── recalls.py
+│   │   └── main.py
 │   ├── server.js
 │   ├── package.json
+│   ├── requirements.txt
 │   └── .env
 ├── database/
 │   ├── sql/
@@ -98,6 +150,7 @@ SupplyChainX/
 Install the following before running the project:
 
 - Node.js and npm
+- Python
 - MySQL Server
 - MongoDB, if running the sensor-log component locally
 - Git
@@ -106,34 +159,63 @@ Install the following before running the project:
 
 1. Create and configure the MySQL database.
 2. Execute the SQL scripts in the appropriate order, following the setup guide.
-3. Configure the backend environment variables.
+3. Configure the backend environment variables in `backend/.env`.
 4. Start MongoDB if you want to run the sensor-log component locally.
+5. Ensure both databases are accessible to their respective backend services.
 
 **Important:** Review the SQL scripts before executing them because the DDL script drops and recreates existing tables.
 
 ### Run the Backend
 
+SupplyChainX uses FastAPI and Express.js backend services.
+
+**1. Start the FastAPI backend**
+
 Open a terminal and run:
 
 ```bash
-cd ~/SupplyChainX/backend
+cd SupplyChainX/backend
+```
+
+Activate the Python virtual environment:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Start FastAPI:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The FastAPI service runs on port `8000`.
+
+**2. Start the Express backend**
+
+Open another terminal:
+
+```bash
+cd SupplyChainX/backend
 node server.js
 ```
 
-Keep this terminal running.
+The Express service runs on port `5000`.
+
+Keep both backend terminals running.
 
 ### Run the Frontend
 
-Open a second terminal and run:
+Open a third terminal and run:
 
 ```bash
-cd ~/SupplyChainX/frontend
+cd SupplyChainX/frontend
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Ensure the backend and required databases are configured and running before testing the application.
+Ensure the backend services and required databases are configured and running before testing the application.
 
 ## Documentation
 
@@ -155,6 +237,8 @@ This project demonstrates:
 - Triggers
 - MongoDB document modelling
 - NoSQL queries and data retrieval
+- Aggregation pipelines
+- Integration of relational and NoSQL databases
 
 ## Team
 
