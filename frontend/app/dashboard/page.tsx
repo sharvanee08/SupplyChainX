@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,19 +8,55 @@ import { apiFetch } from "@/lib/api";
 type DashboardData = {
   total_batches: number;
   total_shipments: number;
-  total_recalls: number;
-  total_retailers: number;
-  sensor_temperature_violations: number;
+  total_ports: number;
+  total_containers: number;
 };
 
 export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiFetch("/dashboard/")
-      .then((response) => response.json())
-      .then((result) => setData(result))
-      .catch((error) => console.error("Dashboard fetch failed:", error));
+    async function loadDashboard() {
+      try {
+        const endpoints = [
+          "/shipments",
+          "/batches",
+          "/ports",
+          "/containers",
+        ];
+
+        const responses = await Promise.all(
+          endpoints.map((endpoint) => apiFetch(endpoint))
+        );
+
+        for (const response of responses) {
+          if (!response.ok) {
+            throw new Error(`API request failed (${response.status})`);
+          }
+        }
+
+        const [shipments, batches, ports, containers] =
+          await Promise.all(responses.map((response) => response.json()));
+
+        setData({
+          total_shipments: shipments.length,
+          total_batches: batches.length,
+          total_ports: ports.length,
+          total_containers: containers.length,
+        });
+      } catch (err) {
+        console.error("Dashboard fetch failed:", err);
+        setError(
+          err instanceof Error ? err.message : "Unable to load dashboard data."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadDashboard();
   }, []);
 
   return (
@@ -30,19 +67,23 @@ export default function Dashboard() {
         </h1>
 
         <p className="mt-2 mb-8 text-gray-700">
-          Supply chain overview and real-time analytics
+          Supply chain overview
         </p>
 
+        {loading && <p className="text-gray-700">Loading dashboard...</p>}
+
+        {error && (
+          <p role="alert" className="mb-6 text-red-600">
+            {error}
+          </p>
+        )}
+
         {data && (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-            <Card title="Total Batches" value={data.total_batches} />
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <Card title="Total Shipments" value={data.total_shipments} />
-            <Card title="Total Recalls" value={data.total_recalls} />
-            <Card title="Total Retailers" value={data.total_retailers} />
-            <Card
-              title="Temperature Violations"
-              value={data.sensor_temperature_violations}
-            />
+            <Card title="Total Batches" value={data.total_batches} />
+            <Card title="Total Ports" value={data.total_ports} />
+            <Card title="Total Containers" value={data.total_containers} />
           </div>
         )}
       </main>

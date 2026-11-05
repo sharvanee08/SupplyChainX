@@ -16,7 +16,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/auth/login", {
+      const response = await fetch("http://localhost:5001/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -25,12 +25,12 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.detail || "Login failed.");
+        setError(data.error || data.detail || "Login failed.");
         return;
       }
 
       sessionStorage.setItem("supplychainx_user", JSON.stringify(data.user));
-      sessionStorage.setItem("supplychainx_token", data.access_token);
+      sessionStorage.setItem("supplychainx_token", data.token);
       window.dispatchEvent(new Event("auth-changed"));
       router.push("/dashboard");
     } catch {

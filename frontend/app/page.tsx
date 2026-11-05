@@ -50,8 +50,8 @@ interface User {
   status: string;
 }
 
-const API_URL = "http://127.0.0.1:8000";
-const EXPRESS_API_URL = "http://127.0.0.1:5000";
+const API_URL = "http://127.0.0.1:5001";
+const EXPRESS_API_URL = "http://127.0.0.1:5001";
 
 export default function Home() {
   const [email, setEmail] = useState("");
@@ -112,7 +112,7 @@ export default function Home() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
+      const response = await fetch(`${API_URL}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -130,13 +130,13 @@ export default function Home() {
         return;
       }
 
-      localStorage.setItem("supplychainx_token", data.access_token);
+      localStorage.setItem("supplychainx_token", data.token);
       localStorage.setItem(
         "supplychainx_user",
         JSON.stringify(data.user)
       );
 
-      setToken(data.access_token);
+      setToken(data.token);
       setUser(data.user);
 
       setEmail("");
